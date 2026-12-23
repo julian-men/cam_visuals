@@ -14,7 +14,14 @@ function resize(canvas, width, height) {
   return true
 }
 
-export function createRenderer(canvas) {
+// RGB Split zooms the picture just enough that shifted channels never expose an edge.
+export function imageZoom({ mode, intensity }) {
+  return mode === 'rgb-split' ? 1 + 2 * MAX_SPLIT * (intensity / 100) : 1
+}
+
+// Renders the current mode to an offscreen canvas sized for view, and returns that canvas.
+export function createRenderer(view) {
+  const canvas = document.createElement('canvas')
   const ctx = canvas.getContext('2d')
   const pixels = document.createElement('canvas')
   const pixelsCtx = pixels.getContext('2d', { willReadFrequently: true })
@@ -29,7 +36,7 @@ export function createRenderer(canvas) {
   // Backing store matches the largest camera-shaped box that fits the element, in device pixels.
   function fitCanvas(video) {
     const scale =
-      Math.min(canvas.clientWidth / video.videoWidth, canvas.clientHeight / video.videoHeight) *
+      Math.min(view.clientWidth / video.videoWidth, view.clientHeight / video.videoHeight) *
       window.devicePixelRatio
     resize(
       canvas,
@@ -61,11 +68,10 @@ export function createRenderer(canvas) {
     ctx.drawImage(pixels, 0, 0, width, height)
   }
 
-  function drawRgbSplit(video, { intensity }) {
+  function drawRgbSplit(video, settings) {
     const { width, height } = canvas
-    const offset = width * MAX_SPLIT * (intensity / 100)
-    // Zoom just enough that shifted channels never expose an edge.
-    const zoom = 1 + (2 * offset) / width
+    const offset = width * MAX_SPLIT * (settings.intensity / 100)
+    const zoom = imageZoom(settings)
     const zoomedWidth = width * zoom
     const zoomedHeight = height * zoom
     const top = (height - zoomedHeight) / 2
@@ -108,7 +114,7 @@ export function createRenderer(canvas) {
   }
 
   return function draw(video, settings, time) {
-    if (!video.videoWidth || !canvas.clientWidth || !canvas.clientHeight) return
+    if (!video.videoWidth || !view.clientWidth || !view.clientHeight) return null
     fitCanvas(video)
 
     if (settings.mode === 'posterize') drawPosterize(video, settings)
@@ -117,5 +123,6 @@ export function createRenderer(canvas) {
     else ctx.drawImage(video, 0, 0, canvas.width, canvas.height)
 
     previousMode = settings.mode
+    return canvas
   }
 }

@@ -1,3 +1,8 @@
+const TARGETS = [
+  { id: 'head', label: 'Head' },
+  { id: 'body', label: 'Whole body' },
+]
+
 function Slider({ id, label, value, min, max, unit = '', disabled, hint, onChange }) {
   return (
     <div className={`slider${disabled ? ' is-disabled' : ''}`}>
@@ -22,7 +27,7 @@ function Controls({ modes, settings, onChange, onReset }) {
   const { mode } = settings
 
   return (
-    <section className="controls" aria-label="Effect controls">
+    <section className="controls" aria-label="Effect and tracking controls">
       <fieldset className="modes">
         <legend>Mode</legend>
         {modes.map(({ id, label }) => (
@@ -33,6 +38,22 @@ function Controls({ modes, settings, onChange, onReset }) {
               value={id}
               checked={mode === id}
               onChange={() => onChange({ mode: id })}
+            />
+            <span>{label}</span>
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset className="modes targets">
+        <legend>Tracking target</legend>
+        {TARGETS.map(({ id, label }) => (
+          <label key={id} className="mode">
+            <input
+              type="radio"
+              name="target"
+              value={id}
+              checked={settings.target === id}
+              onChange={() => onChange({ target: id })}
             />
             <span>{label}</span>
           </label>

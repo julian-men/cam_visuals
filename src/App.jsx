@@ -19,6 +19,7 @@ function defaultSettings() {
     levels: 4,
     trailAmount: reducedMotion ? 25 : 75,
     mirror: true,
+    target: 'body',
   }
 }
 
@@ -60,9 +61,17 @@ function App() {
 
   return (
     <div className="app">
-      <header>
-        <h1>Live Camera Visual Art Studio</h1>
-        <p>Your video stays on this device. Nothing is recorded or uploaded.</p>
+      <header className="masthead">
+        <div>
+          <p className="eyebrow">Closed circuit / visual instrument</p>
+          <h1>Live Camera Visual Art Studio</h1>
+        </div>
+        <div className="header-status">
+          <span className={`signal-state ${status === 'live' ? 'is-live' : ''}`}>
+            {status === 'live' ? 'SIGNAL LIVE' : status === 'starting' ? 'ACQUIRING' : 'STANDBY'}
+          </span>
+          <p>LOCAL FEED · NO RECORDING</p>
+        </div>
       </header>
 
       <main>

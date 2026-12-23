@@ -1,23 +1,23 @@
 :root {
-  --paper: #f7f5f0;
-  --ink: #2c2a29;
-  --ink-soft: #66615d;
-  --rule: #d6d1c8;
-  --accent: #862b3b;
-  --stage: #242221;
-  color: var(--ink);
-  background: var(--paper);
-  font-family: Optima, Candara, 'Noto Sans', sans-serif;
-  font-size: 1.0625rem;
+  font-family: 'Courier New', Courier, monospace;
+  color: #dcebf5;
+  background: #03070b;
+  color-scheme: dark;
+  font-size: 15px;
   line-height: 1.5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --paper: #03070b;
+  --ink: #dcebf5;
+  --ink-soft: #8aa3b5;
+  --rule: #213544;
+  --accent: #7fd6ec;
+  --stage: #010204;
+  --red: #ff4b4b;
 }
-
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; }
 button, input { font: inherit; }
-h1, p { margin: 0; }
-
-:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 3px;
-}
+h1, h2, p { margin: 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+::selection { color: var(--paper); background: var(--accent); }
