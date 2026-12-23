@@ -1,6 +1,8 @@
 // Finishing pass over the rendered picture: wide-angle curve, colour fringing,
-// blocky colour compression and a cold grade.
+// and blocky, boosted colour.
 const CURVE = 0.07
+// Colour blocks across the picture. Fewer makes the pixels bigger.
+const BLOCKS_ACROSS = 96
 
 const VERTEX = `
 attribute vec2 corner;
@@ -30,17 +32,14 @@ void main() {
     texture2D(picture, uv - fringe).b
   );
 
-  // Like real video compression: sharp brightness, blocky colour.
+  // Sharp brightness keeps faces readable; the colour on top is pixelated and saturated.
   vec2 cell = floor(uv * blocks);
   vec3 block = texture2D(picture, (cell + 0.5) / blocks).rgb;
   float light = dot(color, LUMA);
-  color = light + mix(color - light, block - dot(block, LUMA), 0.6);
+  color = light + mix(color - light, block - dot(block, LUMA), 0.85) * 1.18;
   color += (fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.025;
 
-  color = mix(vec3(dot(color, LUMA)), color, 0.42);
-  color = clamp((color - 0.05) / 0.93, 0.0, 1.0);
-  color = mix(color, color * color * (3.0 - 2.0 * color), 0.35);
-  gl_FragColor = vec4(color * vec3(0.84, 0.97, 1.07), 1.0);
+  gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
 }`
 
 // Where the curve moves a picture point. Coordinates run from -1 to 1 on both axes.
@@ -113,7 +112,11 @@ export function createLens(canvas) {
         canvas.height = source.height
       }
       gl.viewport(0, 0, canvas.width, canvas.height)
-      gl.uniform2f(blocks, 120, Math.round((120 * canvas.height) / canvas.width))
+      gl.uniform2f(
+        blocks,
+        BLOCKS_ACROSS,
+        Math.round((BLOCKS_ACROSS * canvas.height) / canvas.width),
+      )
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     },

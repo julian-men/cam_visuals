@@ -1,11 +1,11 @@
 import { imageZoom } from './renderer.js'
 
-const BRACKET_COLOR = '#e8f8ff'
+const BOX_COLOR = '#e8f8ff'
 const BACKING_COLOR = 'rgb(0 6 12 / 85%)'
 const EDGE_INSET = 4
 
-// Draws corner brackets around the tracked box on their own canvas above the picture.
-// project is the lens curve, so the brackets land where the lens put the person.
+// Draws a box around the tracked target on its own canvas above the picture.
+// project is the lens curve, so the box lands where the lens put the person.
 export function drawOverlay(canvas, video, frame, settings, project) {
   const { clientWidth: width, clientHeight: height } = canvas
   const ratio = window.devicePixelRatio
@@ -45,28 +45,14 @@ export function drawOverlay(canvas, video, frame, settings, project) {
   const y1 = height / 2 + Math.max(-limitY, Math.min(...ys))
   const y2 = height / 2 + Math.min(limitY, Math.max(...ys))
 
-  const arm = Math.min(28, (x2 - x1) / 3, (y2 - y1) / 3)
-  ctx.beginPath()
-  for (const [x, y, dx, dy] of [
-    [x1, y1, arm, arm],
-    [x2, y1, -arm, arm],
-    [x2, y2, -arm, -arm],
-    [x1, y2, arm, -arm],
-  ]) {
-    ctx.moveTo(x + dx, y)
-    ctx.lineTo(x, y)
-    ctx.lineTo(x, y + dy)
-  }
-
   // A dark line under the light one keeps it readable over any footage.
   ctx.globalAlpha = frame.isLost ? 0.45 : 1
-  ctx.lineCap = 'square'
   ctx.strokeStyle = BACKING_COLOR
   ctx.lineWidth = 5
-  ctx.stroke()
-  ctx.strokeStyle = BRACKET_COLOR
+  ctx.strokeRect(x1, y1, x2 - x1, y2 - y1)
+  ctx.strokeStyle = BOX_COLOR
   ctx.lineWidth = 2
-  ctx.stroke()
+  ctx.strokeRect(x1, y1, x2 - x1, y2 - y1)
   ctx.globalAlpha = 1
 }
 
